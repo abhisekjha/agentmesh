@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { readFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqual, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { LocalReviews, browse, inspectProject } from "./local.js";
 import { ZodError } from "zod";
 import { Store, Fault, type Actor } from "./store.js";
 async function body(req: IncomingMessage) {
@@ -18,7 +19,8 @@ async function body(req: IncomingMessage) {
     throw new Fault(400, "Invalid JSON");
   }
 }
-export function app(store: Store, ownerToken: string) {
+export function app(store: Store, ownerToken: string, local?: LocalReviews) {
+  const session = randomBytes(32).toString("hex");
   if (ownerToken.length < 32)
     throw Error("Set OWNER_TOKEN to at least 32 characters");
   return createServer(async (req, res) => {
@@ -31,8 +33,25 @@ export function app(store: Store, ownerToken: string) {
     try {
       const path = new URL(req.url || "/", "http://localhost").pathname;
       const method = req.method || "GET";
-      if (method === "GET" && ["/", "/app.js", "/style.css"].includes(path)) {
-        const name = path === "/" ? "index.html" : path.slice(1);
+      if (
+        method === "GET" &&
+        [
+          "/",
+          "/app.js",
+          "/style.css",
+          "/local.js",
+          "/local.css",
+          "/advanced",
+        ].includes(path)
+      ) {
+        const name =
+          path === "/"
+            ? local
+              ? "local.html"
+              : "index.html"
+            : path === "/advanced"
+              ? "index.html"
+              : path.slice(1);
         res.setHeader(
           "Content-Type",
           name.endsWith(".html")
@@ -48,15 +67,60 @@ export function app(store: Store, ownerToken: string) {
         res.end('{"ok":true}');
         return;
       }
+      const host = req.headers.host || "";
+      if (local) {
+        if (!/^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host))
+          throw new Fault(403, "Local mode requires localhost");
+        if (req.headers.origin && req.headers.origin !== `http://${host}`)
+          throw new Fault(403, "Foreign origin denied");
+        if (req.headers["sec-fetch-site"] === "cross-site")
+          throw new Fault(403, "Foreign origin denied");
+        if (path === "/api/local/session" && method === "GET") {
+          res.setHeader(
+            "Set-Cookie",
+            `agentmesh=${session}; HttpOnly; SameSite=Strict; Path=/`,
+          );
+          res.setHeader("Content-Type", "application/json");
+          res.end(
+            JSON.stringify({
+              local: true,
+              initialProject: process.env.PROJECT_PATH || process.cwd(),
+            }),
+          );
+          return;
+        }
+      }
+      const cookieOwner =
+        !!local &&
+        (req.headers.cookie || "").split("; ").includes(`agentmesh=${session}`);
       const token = (req.headers.authorization || "").replace(/^Bearer /, "");
       const owner =
-        token.length === ownerToken.length &&
-        timingSafeEqual(Buffer.from(token), Buffer.from(ownerToken));
+        cookieOwner ||
+        (Buffer.byteLength(token) === Buffer.byteLength(ownerToken) &&
+          timingSafeEqual(Buffer.from(token), Buffer.from(ownerToken)));
       const a: Actor = owner
         ? { id: "owner", role: "owner" }
         : store.authenticate(token);
       let result: unknown;
-      if (path === "/api/agents") {
+      if (local && path.startsWith("/api/local/")) {
+        if (a.role !== "owner") throw new Fault(403, "Owner required");
+        if (path === "/api/local/setup" && method === "GET")
+          result = await local.detect();
+        else if (path === "/api/local/folders" && method === "POST")
+          result = browse((await body(req)).path);
+        else if (path === "/api/local/project" && method === "POST")
+          result = inspectProject((await body(req)).path);
+        else if (path === "/api/local/reviews" && method === "GET")
+          result = local.list();
+        else if (path === "/api/local/reviews" && method === "POST")
+          result = local.start(await body(req));
+        else if (
+          path.match(/^\/api\/local\/reviews\/[^/]+\/stop$/) &&
+          method === "POST"
+        )
+          result = local.stop(path.split("/")[4]);
+        else throw new Fault(404, "Not found");
+      } else if (path === "/api/agents") {
         if (a.role !== "owner") throw new Fault(403, "Owner required");
         if (method === "GET") result = store.agents();
         else if (method === "POST") result = store.agent((await body(req)).id);
@@ -111,18 +175,31 @@ if (
 ) {
   mkdirSync("data", { recursive: true });
   const s = new Store(process.env.DB_PATH || "data/agentmesh.sqlite");
-  const server = app(s, process.env.OWNER_TOKEN || "");
+  const local =
+    process.env.OWNER_TOKEN && !process.argv.includes("--local")
+      ? undefined
+      : new LocalReviews(s);
+  const server = app(
+    s,
+    process.env.OWNER_TOKEN || randomBytes(32).toString("hex"),
+    local,
+  );
   server.listen(
     Number(process.env.PORT || 3000),
-    process.env.HOST || "127.0.0.1",
+    local ? "127.0.0.1" : process.env.HOST || "127.0.0.1",
     () =>
-      console.log("AgentMesh listening on port " + (process.env.PORT || 3000)),
+      console.log(
+        "Open http://localhost:" +
+          (process.env.PORT || 3000) +
+          (local ? " — local mode, no token needed" : ""),
+      ),
   );
   for (const signal of ["SIGTERM", "SIGINT"])
-    process.on(signal, () =>
+    process.on(signal, () => {
+      local?.close();
       server.close(() => {
         s.close();
         process.exit(0);
-      }),
-    );
+      });
+    });
 }

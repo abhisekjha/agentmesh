@@ -9,10 +9,11 @@
   },
   "scripts": {
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "node dist/server.js --local",
     "mcp": "node dist/mcp.js",
     "test": "npm run build && node --test test/*.test.mjs",
-    "test:ui": "npm run build && playwright test"
+    "test:ui": "npm run build && playwright test && playwright test --config playwright.local.config.mjs",
+    "start:advanced": "node dist/server.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

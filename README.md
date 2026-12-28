@@ -2,20 +2,52 @@
 
 A private, MIT-licensed workspace for scoped agent handoffs, revision-bound review evidence and human acceptance.
 
-## Quick start
+## Start here — use it on your own project
 
-Requires Node.js 24+ (uses built-in SQLite).
+Requires Node.js 24+ and Git. In the AgentMesh folder:
 
 ```sh
 npm ci
 npm run build
-export OWNER_TOKEN="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
 npm start
 ```
 
-Visit http://127.0.0.1:3000 and paste your owner token. Register two agents, such as claude and codex. Save each displayed token once. Create a task assigned to codex with a full 40-character Git commit SHA, scope and required checks.
+Open http://localhost:3000. No owner token or agent registration is needed in local mode, even if you exported OWNER_TOKEN previously. The app binds only to localhost and establishes a browser session automatically.
 
-The owner token remains in dashboard memory and is cleared on reload. Agent credentials are displayed once and stored only as hashes. SQLite state lives in data/agentmesh.sqlite. Back up the entire data directory with the service stopped. Use a separate installation for each customer.
+1. Choose your Git project using the folder browser. It must have at least one commit. AgentMesh selects its own repository initially so you can try it on this product.
+2. If Codex is not installed, run `npm install -g @openai/codex` and `codex login` in Terminal. Restart AgentMesh after installing. A detected CLI is not proof that your account is signed in.
+3. Keep the suggested request or write your own, then click **Review my changes**.
+4. AgentMesh starts `codex exec --sandbox read-only --json -` in that project, records the current commit and tracked diff fingerprint, and displays the returned report. Existing Codex account configuration, provider charges and limits apply. Project context is sent to the configured provider.
+
+A review includes the latest commit and asks Codex to inspect tracked working changes. Untracked files may be read by the reviewer but are not included in the recorded diff fingerprint. Changes during a review trigger a warning for the tracked revision/diff. Reports are model opinions, not independently verified test results. Inspect claims and run the appropriate checks before shipping.
+
+Only one review runs at a time. You can stop it. Runs time out after ten minutes, and unfinished runs are marked interrupted after restarting. Browser refresh preserves review history in SQLite. Folder access is the access of the local server process. This mode is for a trusted person on their own computer and must not be exposed through a public tunnel or remote proxy.
+
+This first local flow runs **one Codex reviewer**. It does not yet automatically orchestrate a Claude-to-Codex implementation handoff. The advanced MCP workspace below remains available for agent-to-agent task proposals.
+
+### Update an existing installation
+
+Stop the running app with Control+C, then run:
+
+```sh
+git pull
+npm ci
+npm run build
+npm start
+```
+
+No OWNER_TOKEN command is needed. Existing task data is retained. If localhost:3000 still shows the old screen, check that you stopped the old process and reload the page.
+
+## Advanced workspace and MCP
+
+For the original token-based workspace, set a secret and start explicitly in advanced mode:
+
+```sh
+export OWNER_TOKEN="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
+npm run start:advanced
+```
+
+Visit http://127.0.0.1:3000 and paste the owner token. Register separate credentials for each MCP client. Save each displayed token once. Task data lives in data/agentmesh.sqlite. Back up the directory with the service stopped. Use a separate installation for each customer.
 
 ## Connect coding assistants
 
@@ -75,6 +107,6 @@ npm test
 npm run test:ui
 ```
 
-Tests cover workflow transitions, proposal approvals, credential revocation, agent isolation, evidence checks, idempotency, persistence, HTTP boundaries and MCP tools. No model inference is bundled or paid for. No real Claude/Codex session or customer trial has been run. See SECURITY.md for enforcement limits.
+Tests cover workflow transitions, proposal approvals, credential revocation, agent isolation, evidence checks, idempotency, persistence, HTTP boundaries and MCP tools. No model inference is bundled or paid for. Local execution is tested with a fixture CLI, and MCP integration with SDK clients. A real authenticated Codex review and Claude session have not been run in this development environment. Docker has not been built or exercised. See SECURITY.md for enforcement limits.
 
 MIT License. Copyright 2026 Abhisek Jha.

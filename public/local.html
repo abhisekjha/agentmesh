@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgentMesh · Your project, reviewed</title>
+    <link rel="stylesheet" href="/local.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">◈ AgentMesh <span>LOCAL</span></a
+      ><a href="/advanced">Advanced workspace ↗</a>
+    </header>
+    <main>
+      <p class="eyebrow">START WITH YOUR OWN WORK</p>
+      <h1>A second pair of eyes.<br />Without the handoff.</h1>
+      <p class="intro">
+        Choose your project. Tell Codex what to look at.<br />Get a review here,
+        using your existing CLI login.
+      </p>
+      <div id="notice" role="status" aria-live="polite"></div>
+      <div class="layout">
+        <section class="panel">
+          <div class="step">01 · YOUR PROJECT</div>
+          <div id="project-name">Finding your project…</div>
+          <p id="project-detail"></p>
+          <button id="choose" class="secondary">
+            Choose a different folder
+          </button>
+          <div id="folders" hidden>
+            <div class="folder-nav">
+              <button id="up" class="secondary">↑ Parent folder</button
+              ><button id="select" class="secondary">Use this folder</button>
+            </div>
+            <p id="folder-path"></p>
+            <div id="folder-list"></div>
+          </div>
+          <hr />
+          <div class="step">02 · YOUR REVIEWER</div>
+          <h2>Codex <span id="agent-status" class="badge">Checking…</span></h2>
+          <p id="agent-detail">Checking the CLI on this computer.</p>
+          <div id="install" hidden>
+            <p>In Terminal, install Codex and sign in once.</p>
+            <pre>
+npm install -g @openai/codex
+codex login</pre>
+            <p>Then restart AgentMesh so it can find the command.</p>
+          </div>
+          <hr />
+          <form id="review-form">
+            <label for="request">03 · WHAT SHOULD IT CHECK?</label
+            ><textarea id="request" required maxlength="8000">
+Review my latest changes for bugs and missing tests. Explain anything I should fix before shipping.</textarea>
+            <p class="fine">
+              Starts a real Codex session using your configured account and
+              model. Normal provider usage applies. Project context will be sent
+              to that provider. The review runs in Codex’s read-only mode.
+            </p>
+            <button id="start" type="submit" disabled>
+              Review my changes →
+            </button>
+          </form>
+        </section>
+        <section class="results">
+          <div class="results-head">
+            <h2>Your reviews</h2>
+            <span id="count">0 reviews</span>
+          </div>
+          <div id="reviews">
+            <div class="empty">
+              <div class="empty-icon">◎</div>
+              <h3>Your first review starts here.</h3>
+              <p>
+                No task forms. No commit IDs to copy.<br />Findings arrive here
+                when Codex finishes.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      Runs on your computer · You decide what to change ·
+      <a href="https://github.com/abhisekjha/agentmesh">MIT open source</a>
+    </footer>
+    <script src="/local.js"></script>
+  </body>
+</html>
