@@ -1,0 +1,288 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #182c2a;
+  background: #f5f7f5;
+  font-size: 14px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  display: flex;
+}
+aside {
+  width: 255px;
+  min-height: 100vh;
+  background: #102e2a;
+  color: #dce9e3;
+  padding: 36px 25px;
+  flex-shrink: 0;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 750;
+  color: white;
+  text-decoration: none;
+}
+aside > p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #a7c2b6;
+  margin: 34px 0;
+}
+aside h2 {
+  font-size: 26px;
+  margin-top: 55px;
+}
+main {
+  width: 100%;
+  max-width: 1500px;
+  padding: 44px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+h1 {
+  font-size: 36px;
+  letter-spacing: -1.3px;
+  margin: 9px 0;
+}
+h2 {
+  font-size: 18px;
+}
+p {
+  line-height: 1.6;
+  color: #64736c;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #3f7c62;
+}
+button {
+  background: #17694e;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 12px 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover {
+  background: #0f4e39;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #d5ded8;
+  border-radius: 6px;
+  padding: 11px;
+  margin: 7px 0 16px;
+  color: #20372d;
+  font: inherit;
+}
+textarea {
+  min-height: 75px;
+  resize: vertical;
+}
+label {
+  font-size: 12px;
+  font-weight: 650;
+}
+aside label {
+  display: block;
+  margin-top: 55px;
+}
+aside input {
+  background: #20433a;
+  color: white;
+  border-color: #44675a;
+}
+aside button {
+  width: 100%;
+  background: #c1e5b5;
+  color: #123329;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 28px 0 38px;
+}
+.stats article,
+.panel,
+.task,
+.empty {
+  background: white;
+  border: 1px solid #dfe6df;
+  border-radius: 10px;
+  padding: 23px;
+}
+.stats b {
+  display: block;
+  font-size: 31px;
+  margin-bottom: 8px;
+}
+.stats span {
+  color: #6d7b71;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 26px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.section-head span,
+.muted {
+  font-size: 12px;
+  color: #728176;
+}
+.task {
+  margin-bottom: 14px;
+}
+.task h3 {
+  margin: 10px 0;
+  font-size: 19px;
+}
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #eaf1eb;
+  color: #2f6b47;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.task code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.task p,
+.task li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.actions button {
+  padding: 9px 12px;
+}
+.secondary {
+  background: #edf2ec;
+  color: #36593e;
+}
+.danger {
+  background: #8b3f37;
+}
+details {
+  margin-top: 15px;
+}
+summary {
+  cursor: pointer;
+  color: #3c7154;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #edf3ec;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #e5ebe5;
+  margin: 27px 0;
+}
+.inline button {
+  margin-bottom: 12px;
+}
+.agent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+.agent button {
+  padding: 6px 10px;
+}
+.empty {
+  text-align: center;
+  color: #7a887e;
+  padding: 55px 20px;
+}
+#notice {
+  color: #874631;
+  white-space: pre-wrap;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #8dbfa5;
+  outline-offset: 2px;
+}
+@media (max-width: 1050px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  main {
+    padding: 25px;
+  }
+  aside {
+    width: 215px;
+  }
+}
+@media (max-width: 650px) {
+  body {
+    display: block;
+  }
+  aside {
+    width: 100%;
+    min-height: auto;
+    padding: 22px;
+  }
+  aside h2,
+  aside > p:not(#connection) {
+    display: none;
+  }
+  aside label {
+    margin-top: 20px;
+  }
+  .stats {
+    gap: 8px;
+  }
+  .stats article {
+    padding: 15px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  header {
+    gap: 15px;
+  }
+  .section-head span {
+    display: none;
+  }
+}

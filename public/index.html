@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AgentMesh · Review workspace</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="/">◈ AgentMesh</a>
+      <p>PRIVATE WORKSPACE</p>
+      <h2>Work, with evidence.</h2>
+      <p>Coordinate your agents.<br />Keep the final decision.</p>
+      <label
+        >Owner token<input
+          id="token"
+          type="password"
+          autocomplete="off"
+          placeholder="Enter your owner token" /></label
+      ><button id="connect">Connect workspace</button>
+      <p id="connection">Credentials stay in this tab’s memory.</p>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">YOUR AGENTS, WORKING TOGETHER</p>
+          <h1>Review workspace</h1>
+          <p>Every handoff has a scope. Every result has a reviewer.</p>
+        </div>
+        <button id="refresh">Refresh</button>
+      </header>
+      <div id="notice" role="status" aria-live="polite"></div>
+      <section class="stats">
+        <article><b id="total">0</b><span>Total tasks</span></article>
+        <article><b id="review">0</b><span>Awaiting review</span></article>
+        <article><b id="done">0</b><span>Accepted</span></article>
+      </section>
+      <div class="columns">
+        <section>
+          <div class="section-head">
+            <h2>Task activity</h2>
+            <span>Revision-bound evidence</span>
+          </div>
+          <div id="tasks">
+            <div class="empty">Connect your workspace to see tasks.</div>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>New handoff</h2>
+          <form id="task-form">
+            <label
+              >Title<input
+                name="title"
+                required
+                maxlength="160"
+                placeholder="Review CSV export fix" /></label
+            ><label
+              >Objective<textarea
+                name="objective"
+                required
+                placeholder="What should the reviewer establish?"
+              ></textarea></label
+            ><label
+              >Git commit<input
+                name="commit"
+                required
+                pattern="[a-fA-F0-9]{40}"
+                placeholder="Full 40-character commit SHA" /></label
+            ><label
+              >Assigned agent<select id="assignee" name="assignee" required>
+                <option value="">Register an agent first</option>
+              </select></label
+            ><label
+              >Scope and restrictions<textarea
+                name="scope"
+                required
+                placeholder="Read-only review. No merges or external uploads."
+              ></textarea></label
+            ><label
+              >Required checks, one per line<textarea
+                name="checks"
+                required
+                placeholder="CSV quoting test passes&#10;No unrelated files changed"
+              ></textarea></label
+            ><button>Create review task</button>
+          </form>
+          <hr />
+          <h2>Agents</h2>
+          <form id="agent-form" class="inline">
+            <label
+              >Agent ID<input
+                name="id"
+                required
+                pattern="[a-zA-Z0-9_-]{1,80}"
+                placeholder="codex-reviewer" /></label
+            ><button>Register</button>
+          </form>
+          <pre id="credential" hidden></pre>
+          <div id="agents"></div>
+          <p class="muted">
+            Checks are reported by agents. Review the evidence before accepting.
+            File and tool restrictions depend on your agent’s runtime.
+          </p>
+        </section>
+      </div>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

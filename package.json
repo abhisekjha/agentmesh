@@ -1,0 +1,27 @@
+{
+  "name": "agentmesh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "mcp": "node dist/mcp.js",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:ui": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.7.0"
+  }
+}
